@@ -152,8 +152,8 @@ private fun MedVerseApp() {
                     OutlinedTextField(query, { query = it; selectedMedicine = null }, Modifier.fillMaxWidth(), label = { Text("Search medicine name") }, singleLine = true)
                     val catalogue = (medicines + referenceMedicines).distinctBy { it.name.lowercase() }
                     Text(catalogueStatus, style = MaterialTheme.typography.bodySmall, color = Teal)
-                    val matches = catalogue.filter { it.name.contains(query, true) || it.generic.contains(query, true) }
-                    if (query.isBlank()) Text("Search by ingredient name. The online reference catalogue may contain thousands of entries.")
+                    val matches = catalogue.filter { it.name.contains(query, true) || it.generic.contains(query, true) }.take(100)
+                    if (query.isBlank()) Text("Search by ingredient name. Showing up to 100 matches at a time; type to find more.")
                     matches.forEach { medicine ->
                         OutlinedButton(onClick = { selectedMedicine = medicine }, modifier = Modifier.fillMaxWidth()) {
                             Text(medicine.name + "  ·  " + medicine.generic)
