@@ -42,8 +42,32 @@ private data class Medicine(
 private val medicines = listOf(
     Medicine("Paracetamol", "Acetaminophen", "Commonly used for pain and fever.", "Check the strength and avoid taking multiple products containing paracetamol. Ask a clinician or pharmacist if you have liver disease or are unsure about the dose."),
     Medicine("Cetirizine", "Cetirizine", "An antihistamine used for allergy symptoms.", "May cause drowsiness. Check the label and ask a healthcare professional before combining it with alcohol or sedating medicines."),
-    Medicine("Ibuprofen", "Ibuprofen", "A non-steroidal anti-inflammatory medicine used for pain and inflammation.", "May not be suitable for people with stomach ulcers, kidney disease, some heart conditions, or pregnancy. Ask a professional before use."),
-    Medicine("Amoxicillin", "Amoxicillin", "A prescription antibiotic used for certain bacterial infections.", "Use only when prescribed. It does not treat viral infections. Tell your clinician about penicillin allergy.")
+    Medicine("Ibuprofen", "Ibuprofen", "An anti-inflammatory medicine used for pain and inflammation.", "May not be suitable for people with stomach ulcers, kidney disease, some heart conditions, or pregnancy. Ask a professional before use."),
+    Medicine("Amoxicillin", "Amoxicillin", "A prescription antibiotic used for certain bacterial infections.", "Use only when prescribed. It does not treat viral infections. Tell your clinician about penicillin allergy."),
+    Medicine("Azithromycin", "Azithromycin", "A prescription antibiotic used for certain bacterial infections.", "Use only when prescribed. It can interact with other medicines and may affect heart rhythm in some people."),
+    Medicine("Cefixime", "Cefixime", "A prescription cephalosporin antibiotic for certain bacterial infections.", "Use only when prescribed. Tell your clinician about previous serious reactions to cephalosporin or penicillin antibiotics."),
+    Medicine("Doxycycline", "Doxycycline", "A prescription antibiotic used for selected bacterial infections.", "Use only when prescribed. It may increase sun sensitivity and is not suitable in some stages of pregnancy or childhood."),
+    Medicine("Metronidazole", "Metronidazole", "A prescription antimicrobial used for certain bacterial and parasitic infections.", "Use only when prescribed. Check alcohol advice and interactions with your pharmacist."),
+    Medicine("Levocetirizine", "Levocetirizine", "An antihistamine used for allergy symptoms.", "May cause drowsiness. Ask a professional before use if you have kidney problems or take sedating medicines."),
+    Medicine("Fexofenadine", "Fexofenadine", "An antihistamine used for allergy symptoms.", "Follow the product leaflet about fruit juice and antacid spacing. Ask a pharmacist if you have kidney disease."),
+    Medicine("Loratadine", "Loratadine", "An antihistamine used for allergy symptoms.", "Usually less sedating than some antihistamines, but drowsiness can still occur. Check with a professional if you have liver disease."),
+    Medicine("Omeprazole", "Omeprazole", "Reduces stomach acid and is used for some acid-related conditions.", "Long-term use should be reviewed by a clinician. Check interactions and seek advice for persistent symptoms."),
+    Medicine("Pantoprazole", "Pantoprazole", "Reduces stomach acid and is used for some acid-related conditions.", "Use as directed. Long-term use and persistent symptoms should be reviewed by a healthcare professional."),
+    Medicine("Ondansetron", "Ondansetron", "A prescription medicine used to prevent or treat nausea and vomiting.", "Can affect heart rhythm in some people and interact with other medicines. Use only as directed by a clinician."),
+    Medicine("Metformin", "Metformin", "A prescription medicine commonly used to manage type 2 diabetes.", "Dose and suitability depend on kidney function and clinical factors. Follow your prescription; do not change treatment yourself."),
+    Medicine("Glimepiride", "Glimepiride", "A prescription medicine used to help manage blood glucose in type 2 diabetes.", "Can cause low blood sugar. Take only as prescribed and discuss missed meals, symptoms, and other medicines with your clinician."),
+    Medicine("Amlodipine", "Amlodipine", "A prescription calcium-channel blocker used for high blood pressure and some heart conditions.", "May cause ankle swelling or dizziness. Do not stop or change it without advice from your prescriber."),
+    Medicine("Telmisartan", "Telmisartan", "A prescription medicine used for high blood pressure and selected cardiovascular conditions.", "Kidney function and potassium may need monitoring. Not suitable during pregnancy; consult your prescriber."),
+    Medicine("Atorvastatin", "Atorvastatin", "A prescription statin used to lower cholesterol and reduce cardiovascular risk.", "Report unexplained muscle pain or weakness. Check for interactions and do not stop without prescriber advice."),
+    Medicine("Salbutamol", "Salbutamol (Albuterol)", "A bronchodilator inhaler used for quick relief of breathing symptoms in some lung conditions.", "Follow your asthma or lung-care plan. Frequent need for relief medicine requires prompt clinical review."),
+    Medicine("Montelukast", "Montelukast", "A prescription medicine used in some asthma and allergy treatment plans.", "It is not a rescue treatment for sudden breathing difficulty. Discuss possible mood or behaviour changes promptly with a clinician."),
+    Medicine("ORS", "Oral Rehydration Salts", "A solution used to help replace water and electrolytes during dehydration.", "Mix exactly as directed on the sachet. Seek medical care for severe dehydration, blood in stool, or inability to drink."),
+    Medicine("Vitamin D3", "Cholecalciferol", "A vitamin supplement used to prevent or treat vitamin D deficiency.", "Avoid taking high doses unless prescribed. Excess intake can be harmful; check other supplements for duplicate vitamin D."),
+    Medicine("Calcium", "Calcium salts", "A supplement used when dietary calcium intake is inadequate or supplementation is advised.", "Can interact with some medicines and may not suit everyone. Ask a pharmacist about spacing and kidney-stone history."),
+    Medicine("Ferrous Sulfate", "Ferrous sulfate", "An iron preparation used to prevent or treat iron deficiency when indicated.", "Keep away from children; overdose can be dangerous. Iron can interact with medicines and may cause stomach upset or dark stools."),
+    Medicine("Aspirin", "Acetylsalicylic acid", "Used in selected pain or cardiovascular settings depending on the formulation and prescription.", "Can increase bleeding and irritate the stomach. Do not start low-dose aspirin for heart protection without medical advice."),
+    Medicine("Diclofenac", "Diclofenac", "An anti-inflammatory medicine used for pain and inflammation.", "May increase stomach, kidney, and cardiovascular risks. Ask a professional before use, especially with ulcers, heart disease, kidney disease, or pregnancy."),
+    Medicine("Clotrimazole", "Clotrimazole", "An antifungal medicine used for certain fungal skin or vaginal infections, depending on the product.", "Use the formulation for the intended body area and follow the leaflet. Seek advice if symptoms persist or worsen.")
 )
 
 @Composable
@@ -82,7 +106,7 @@ private fun MedVerseApp() {
                 "Home" -> {
                     Text("Your health companion", style = MaterialTheme.typography.headlineSmall)
                     Text("Explore medicine information, learn health terms and organise simple medication reminders.")
-                    FeatureCard("Medicine information", "Search a small starter catalogue of common medicines.") { page = "Medicines" }
+                    FeatureCard("Medicine information", "Search an expanded starter catalogue of common medicines.") { page = "Medicines" }
                     FeatureCard("Interaction safety", "Learn why medicine combinations should be checked by a professional.") { page = "Interactions" }
                     FeatureCard("Medication reminders", "Keep a simple reminder list on this screen.") { page = "Reminders" }
                     FeatureCard("Health language guide", "Understand common medical terms in English and Hindi.") { page = "Learn" }
