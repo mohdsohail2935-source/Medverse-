@@ -1,6 +1,9 @@
 package com.medverse.app
 
 import android.os.Bundle
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -8,6 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +86,39 @@ private fun MedVerseApp() {
     var reminderText by remember { mutableStateOf("") }
     var reminders by remember { mutableStateOf(listOf<String>()) }
     var glossaryQuery by remember { mutableStateOf("") }
+    var referenceMedicines by remember { mutableStateOf(listOf<Medicine>()) }
+    var catalogueStatus by remember { mutableStateOf("Connecting to the RxNorm medicine reference catalogue…") }
+
+    LaunchedEffect(Unit) {
+        val result = withContext(Dispatchers.IO) {
+            try {
+                val connection = (URL("https://rxnav.nlm.nih.gov/REST/allconcepts.json?tty=IN%20PIN%20MIN").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                }
+                try {
+                    if (connection.responseCode !in 200..299) error("Catalogue service error")
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    val groups = JSONObject(body).optJSONObject("drugGroup")?.optJSONArray("conceptGroup")
+                        ?: error("No medicine concepts were returned")
+                    val found = linkedMapOf<String, Medicine>()
+                    for (i in 0 until groups.length()) {
+                        val properties = groups.optJSONObject(i)?.optJSONArray("conceptProperties") ?: continue
+                        for (j in 0 until properties.length()) {
+                            val name = properties.optJSONObject(j)?.optString("name")?.trim().orEmpty()
+                            if (name.isNotBlank()) {
+                                found.putIfAbsent(name.lowercase(), Medicine(name, name, "Medicine ingredient reference name from the U.S. National Library of Medicine RxNorm terminology.", "Reference catalogue entry only. This entry does not provide a dose, indication, suitability or treatment recommendation. Confirm local product information with a pharmacist or prescriber."))
+                            }
+                        }
+                    }
+                    found.values.toList()
+                } finally { connection.disconnect() }
+            } catch (e: Exception) { emptyList<Medicine>() }
+        }
+        referenceMedicines = result
+        catalogueStatus = if (result.isNotEmpty()) result.size.toString() + " additional ingredient entries loaded from RxNorm. Internet connection is required to refresh this catalogue." else "Could not load the online medicine catalogue. Check your internet connection and try again."
+    }
 
     Scaffold(
         bottomBar = {
@@ -115,8 +153,10 @@ private fun MedVerseApp() {
                 "Medicines" -> {
                     Text("Medicine guide", style = MaterialTheme.typography.headlineSmall)
                     OutlinedTextField(query, { query = it; selectedMedicine = null }, Modifier.fillMaxWidth(), label = { Text("Search medicine name") }, singleLine = true)
-                    val matches = medicines.filter { it.name.contains(query, true) || it.generic.contains(query, true) }
-                    if (query.isBlank()) Text("Try Paracetamol, Cetirizine, Ibuprofen or Amoxicillin.")
+                    val catalogue = (medicines + referenceMedicines).distinctBy { it.name.lowercase() }
+                    Text(catalogueStatus, style = MaterialTheme.typography.bodySmall, color = Teal)
+                    val matches = catalogue.filter { it.name.contains(query, true) || it.generic.contains(query, true) }
+                    if (query.isBlank()) Text("Search by ingredient name. The online reference catalogue may contain thousands of entries.")
                     matches.forEach { medicine ->
                         OutlinedButton(onClick = { selectedMedicine = medicine }, modifier = Modifier.fillMaxWidth()) {
                             Text(medicine.name + "  ·  " + medicine.generic)
@@ -133,7 +173,7 @@ private fun MedVerseApp() {
                             }
                         }
                     }
-                    Notice("Starter catalogue only. This is not a complete drug database or personal medical advice. Always read the local product leaflet and consult a qualified professional.")
+                    Notice("RxNorm is a U.S.-centric reference terminology and may not include many medicines marketed in India or other countries. Online results require internet access. This catalogue is not a complete local drug database or personal medical advice. Always verify the exact product and current leaflet with a qualified pharmacist or prescriber.")
                 }
                 "Interactions" -> {
                     Text("Medicine interaction safety", style = MaterialTheme.typography.headlineSmall)
