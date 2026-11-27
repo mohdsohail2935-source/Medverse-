@@ -100,16 +100,13 @@ private fun MedVerseApp() {
                 try {
                     if (connection.responseCode !in 200..299) error("Catalogue service error")
                     val body = connection.inputStream.bufferedReader().use { it.readText() }
-                    val groups = JSONObject(body).optJSONObject("drugGroup")?.optJSONArray("conceptGroup")
+                    val concepts = JSONObject(body).optJSONObject("minConceptGroup")?.optJSONArray("minConcept")
                         ?: error("No medicine concepts were returned")
                     val found = linkedMapOf<String, Medicine>()
-                    for (i in 0 until groups.length()) {
-                        val properties = groups.optJSONObject(i)?.optJSONArray("conceptProperties") ?: continue
-                        for (j in 0 until properties.length()) {
-                            val name = properties.optJSONObject(j)?.optString("name")?.trim().orEmpty()
-                            if (name.isNotBlank()) {
-                                found.putIfAbsent(name.lowercase(), Medicine(name, name, "Medicine ingredient reference name from the U.S. National Library of Medicine RxNorm terminology.", "Reference catalogue entry only. This entry does not provide a dose, indication, suitability or treatment recommendation. Confirm local product information with a pharmacist or prescriber."))
-                            }
+                    for (i in 0 until concepts.length()) {
+                        val name = concepts.optJSONObject(i)?.optString("name")?.trim().orEmpty()
+                        if (name.isNotBlank()) {
+                            found.putIfAbsent(name.lowercase(), Medicine(name, name, "Medicine ingredient reference name from the U.S. National Library of Medicine RxNorm terminology.", "Reference catalogue entry only. This entry does not provide a dose, indication, suitability or treatment recommendation. Confirm local product information with a pharmacist or prescriber."))
                         }
                     }
                     found.values.toList()
